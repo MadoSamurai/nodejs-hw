@@ -104,7 +104,9 @@ export const requestResetEmail = async (req, res) => {
   const user = await User.findOne({ email });
 
   if (!user) {
-    res.status(200).json({ message: 'Email send' });
+    return res.status(200).json({
+      message: 'Password reset email sent successfully',
+    });
   }
 
   const resetToken = jwt.sign(
@@ -121,12 +123,19 @@ export const requestResetEmail = async (req, res) => {
     link: `${process.env.FRONTEND_DOMAIN}/reset-password?token=${resetToken}`,
   });
 
-  await sendEmail({
-    from: process.env.SMTP_FROM,
-    to: email,
-    subject: 'Your reset email',
-    html,
-  });
+  try {
+    await sendEmail({
+      from: process.env.SMTP_FROM,
+      to: email,
+      subject: 'Your reset email',
+      html,
+    });
+  } catch {
+    throw createHttpError(
+      500,
+      'Failed to send the email, please try again later.',
+    );
+  }
 
   res.status(200).json({
     message: 'Password reset email sent successfully',
@@ -140,7 +149,7 @@ export const resetPassword = async (req, res) => {
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);
   } catch (error) {
-    throw createHttpError(401, 'bad token');
+    throw createHttpError(401, 'Invalid or expired token');
   }
 
   const user = await User.findOne({
@@ -148,12 +157,12 @@ export const resetPassword = async (req, res) => {
     email: payload.email,
   });
   if (!user) {
-    throw createHttpError(404, 'No found user');
+    throw createHttpError(404, 'User not found');
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
   await user.updateOne({ password: hashedPassword });
   await Session.deleteMany({ userId: user._id });
 
-  res.status(200).json({ message: 'Reset password success' });
+  res.status(200).json({ message: 'Password reset successfully' });
 };
