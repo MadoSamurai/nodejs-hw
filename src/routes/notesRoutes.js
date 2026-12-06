@@ -16,7 +16,7 @@ import {
 import { authenticate } from '../middleware/authenticate.js';
 
 const router = new Router();
-router.use(authenticate);
+router.use('/notes', authenticate);
 
 router.get('/notes', celebrate(getAllNotesSchema), getAllNotes);
 

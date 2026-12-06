@@ -6,9 +6,10 @@ import dotenv from 'dotenv';
 import { connectMongoDB } from './db/connectMongoDB.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
-import notesRoutes from './routes/notesRoutes.js';
-import userRoutes from './routes/authRoutes.js';
 import cookieParser from 'cookie-parser';
+import notesRoutes from './routes/notesRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 dotenv.config();
 
@@ -20,8 +21,9 @@ app.use(express.json());
 app.use(logger);
 
 // routes
-app.use(userRoutes);
 app.use(notesRoutes);
+app.use(authRoutes);
+app.use(userRoutes);
 
 app.use(notFoundHandler);
 app.use(errors());
