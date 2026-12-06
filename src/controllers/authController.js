@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import { User } from '../models/user.js';
 import { Session } from '../models/session.js';
 import { createSession, setSessionCookies } from '../services/auth.js';
-import { sendMail } from '../utils/sendMail.js';
+import { sendEmail } from '../utils/sendMail.js';
 import jwt from 'jsonwebtoken';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -121,7 +121,7 @@ export const requestResetEmail = async (req, res) => {
     link: `${process.env.FRONTEND_DOMAIN}/reset-password?token=${resetToken}`,
   });
 
-  await sendMail({
+  await sendEmail({
     from: process.env.SMTP_FROM,
     to: email,
     subject: 'Your reset email',
@@ -133,7 +133,7 @@ export const requestResetEmail = async (req, res) => {
   });
 };
 
-export const resetPasseord = async (req, res) => {
+export const resetPassword = async (req, res) => {
   const { token, password } = req.body;
 
   let payload;

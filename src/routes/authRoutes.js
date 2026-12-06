@@ -12,7 +12,7 @@ import {
   refreshUserSession,
   logoutUser,
   requestResetEmail,
-  resetPasseord,
+  resetPassword,
 } from '../controllers/authController.js';
 
 const router = new Router();
@@ -29,6 +29,6 @@ router.post(
 router.post(
   '/auth/reset-password',
   celebrate(resetPasswordSchema),
-  resetPasseord,
+  resetPassword,
 );
 export default router;
